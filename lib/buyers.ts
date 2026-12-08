@@ -1,6 +1,6 @@
-import raw from "@/data/buyers.json";
+import { db } from "@/lib/db";
 
-// 바이어 데이터 읽기 — 서버에서만 쓴다. 지금은 JSON, 5일차에 DB로 바꿀 때 아래 두 함수의 속만 바뀐다.
+// 바이어 데이터 읽기 — 서버에서만 쓴다. 5일차부터 JSON 대신 Supabase DB에서 읽는다(두 함수의 속만 바뀜).
 export type Grade = "S" | "A" | "B" | "C";
 
 export type Buyer = {
@@ -22,13 +22,11 @@ export type Buyer = {
   signals: string[];
 };
 
-const BUYERS = raw as Buyer[];
-
+// Prisma가 돌려주는 Buyer도 같은 16칸 — grade만 string이라 Buyer 형으로 맞춘다.
 export async function getBuyers(): Promise<Buyer[]> {
-  return BUYERS;
+  return (await db().buyer.findMany({ orderBy: { id: "asc" } })) as Buyer[];
 }
 
 export async function getBuyer(id: string): Promise<Buyer | null> {
-  const key = id.trim().toUpperCase();
-  return BUYERS.find((b) => b.id === key) ?? null;
+  return (await db().buyer.findUnique({ where: { id: id.trim().toUpperCase() } })) as Buyer | null;
 }
